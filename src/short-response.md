@@ -16,7 +16,7 @@ With OOP in JavaScript, it's possible to use factory functions to achieve encaps
 How would you explain to a budding developer what the drawbacks of using factory functions are and why it is better to use classes instead?
 
 ## Response 1
-
+**Classes** and **factory functions** are very similar, as they both achieve storing data and functionality in one place. The problem with using factory functions though is that factory functions copy *everything* from properties to methods, while classes only copy properties and reuse methods. Copying everything every copy can cause waste of memory in your program that using classes saves.
 
 ---
 
@@ -25,7 +25,23 @@ How would you explain to a budding developer what the drawbacks of using factory
 Explain what factors you should consider when deciding to make a property/method private? Provide an example to support your response.
 
 ## Response 2
+The factors you should consider when making a property or method private **is whether you want to be able to directly reference it**. For example:
 
+```js
+class BankAccount {
+  #balance = 0
+  static #totalBalance = 0;
+  constructor(firstName, lastName, balance) {
+    this.firstName = firstName
+    this.lastName = lastName
+    if (balance) {
+      this.#balance = balance
+      BankAccount.#totalBalance += balance
+    }
+  }
+}
+```
+Making the ```#balance``` variable private prevents direct access to the value outside of the class through **dot notation**.  
 
 ---
 
@@ -34,6 +50,22 @@ Explain what factors you should consider when deciding to make a property/method
 Explain what factors you should consider when deciding to make a property/method static? Provide an example to support your response.
 
 ## Response 3
+Properties and methods should be static if all **instances of the class use the method or property**. Take this example:
+```js
+class BankAccount {
+  #balance = 0
+  static #totalBalance = 0;
+  constructor(firstName, lastName, balance) {
+    this.firstName = firstName
+    this.lastName = lastName
+    if (balance) {
+      this.#balance = balance
+      BankAccount.#totalBalance += balance
+    }
+  }
+}
+```
+In this example, the static ```#totalBalance``` variable refers to the total balance of all bank accounts, which can only be tracked by using a static property and updating it whenever ```#balance``` is.
 
 ---
 
@@ -56,3 +88,15 @@ class Vault {
 Identify what the mistake is, explain why it is a problem, and suggest a way to fix it.
 
 ## Response 4
+The issue with this code is that when `listSecrets` is invoked, it is returning the **reference** to the *private* property of `#secrets`. This is a problem because by doing this, we expose the reference to a private property which should not be able to be accessed or mutated. To fix this, we can instead return a copy of `#secrets` by using the spread operator as shown below.
+```js
+class Vault {
+  #secrets = [];
+  addSecret(newSecret) {
+    this.#secrets.push(newSecret);
+  }
+  listSecrets() {
+    return [...this.#secrets]; // returns an array that copies all the elements from secrets 
+  }
+}
+```
